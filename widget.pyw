@@ -68,7 +68,7 @@ class App:
         self.corner_on = tk.BooleanVar(value=self.settings["corner"])
         self.build_panel()
         self.corner = self.window()
-        self.tray = pystray.Icon("ai-usage", tray_image({}), "AI usage", pystray.Menu(
+        self.tray = pystray.Icon("hermes-nexus", tray_image({}), "Hermes Nexus", pystray.Menu(
             pystray.MenuItem("Show usage", lambda: self.inbox.put(self.toggle_panel), default=True),
             pystray.MenuItem("Keep in corner", lambda: self.inbox.put(self.flip_corner), checked=lambda _: self.settings["corner"]),
             pystray.MenuItem("Refresh now", lambda: self.inbox.put(self.refresh)),
@@ -282,7 +282,7 @@ class App:
             self.place(self.panel, "se")
         self.tray.icon = tray_image(self.state)
         tip = [f"{n}: {left_text(headline(l)) if l else '?'}" for n, (l, _) in self.state.items()]
-        self.tray.title = ("\n".join(tip) or "AI usage")[:127]  # Windows cuts tooltips at 128
+        self.tray.title = ("\n".join(tip) or "Hermes Nexus")[:127]  # Windows cuts tooltips at 128
 
     def tick(self):
         self.refresh()
