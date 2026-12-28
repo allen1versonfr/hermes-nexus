@@ -1,7 +1,7 @@
 """Run: .venv\\Scripts\\python test_sources.py  (no network)"""
 import datetime
 from sources import (Limit, headline, left_text, parse_ai_studio, parse_claude, parse_codex, parse_gemini,
-                     parse_grok, parse_oathbreaker, when)
+                     parse_oathbreaker, when)
 
 c = parse_claude({"five_hour": {"utilization": 86.0, "utilization_precise": 85.4, "resets_at": "2026-12-25T21:30:00+00:00"},
                   "seven_day": {"utilization": 60.0, "resets_at": None}, "seven_day_opus": None})
@@ -10,11 +10,6 @@ assert [left_text(l) for l in c] == ["14%", "40%"] and headline(c).label == "5-h
 x = parse_codex({"rate_limit": {"primary_window": {"used_percent": 0, "limit_window_seconds": 18000, "reset_at": 1},
                                 "secondary_window": {"used_percent": 100, "limit_window_seconds": 604800, "reset_at": 2}}})
 assert [l.label for l in x] == ["5-hour", "Weekly"] and left_text(headline(x)) == "Out"
-
-# One empty Grok mode does not make Grok unusable.
-g = [parse_grok("Fast", {"remainingQueries": 0, "totalQueries": 30, "waitTimeSeconds": 60}, 100),
-     parse_grok("Expert", {"remainingQueries": 7, "totalQueries": 7}, 100)]
-assert g[0].resets == 160 and left_text(headline(g)) == "7 of 7"
 
 row = lambda total, used, kind, spare: [total, used, kind, [[5, 0]], None, None, spare]
 assert [l.left for l in parse_gemini([1, [row(100, 0, 2, 100), row(600, 150, 1, 450), [15, 0, 6, None, None, None, 15]]])] == [0.75, 1]

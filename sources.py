@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 HERMES = os.path.join(os.environ["LOCALAPPDATA"], "hermes", "scripts")
 sys.path.insert(0, HERMES)
-import ai_vault_sync as sync  # logins for Claude, Codex, Grok and Gemini already live there
+import ai_vault_sync as sync  # logins for Claude, Codex and Gemini already live there
 
 LOW = 0.20
 HERMES_GEMINI_MODEL = "gemini-3.5-flash-lite"
@@ -98,20 +98,6 @@ def parse_codex(d):
 
 def codex():
     return parse_codex(sync.http_json("https://chatgpt.com/backend-api/wham/usage", sync.chatgpt_headers()))
-
-
-# ---- Grok ----
-def parse_grok(label, d, now):
-    left, total = d["remainingQueries"], d["totalQueries"]
-    wait = d.get("waitTimeSeconds")
-    return Limit(label, left / total if total else 0, f"{left} of {total}", now + wait if wait else None, gates=False)
-
-
-def grok():
-    H = {**sync.grok_headers(), "Content-Type": "application/json"}
-    return [parse_grok(label, json.loads(request("https://grok.com/rest/rate-limits", H, json.dumps(
-        {"requestKind": "DEFAULT", "modelName": mode}).encode())), time.time())
-        for label, mode in (("Fast", "fast"), ("Expert", "expert"))]
 
 
 # ---- Gemini app ----
@@ -218,7 +204,6 @@ def oathbreaker():
 SERVICES = [
     ("Claude", "#E8833A", claude, "Use Claude Code once to renew the login"),
     ("Codex", "#3BA55D", codex, "Open Codex once to renew the login"),
-    ("Grok", "#4C8BF5", grok, "Open x.com in Firefox and sign in"),
     ("Gemini", "#E8DCC0", gemini, "Open gemini.google.com in Firefox"),
     ("Gemini API", "#E8DCC0", ai_studio, "Open aistudio.google.com in Firefox"),
     ("Oathbreaker", "#D9B23C", oathbreaker, "Open oathbreaker.ai in Firefox and sign in"),
